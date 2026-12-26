@@ -1,54 +1,69 @@
-@baseUrl = http://localhost:5000/api
+@baseUrl = http://localhost:5000
 
 ### 1. Health Check
-GET {{baseUrl}}/health
+GET {{baseUrl}}/api/health
+Accept: application/json
 
 ### 2. Get All Destinations
-GET {{baseUrl}}/destinations
+GET {{baseUrl}}/api/destinations
+Accept: application/json
 
-### 3. Filter Destinations by Region & Search
-GET {{baseUrl}}/destinations?region=Asia&search=bali
+### 3. Get Destination by ID
+GET {{baseUrl}}/api/destinations/kyoto-japan
+Accept: application/json
 
-### 4. Get Destination by ID (Valid)
-GET {{baseUrl}}/destinations/1
-
-### 5. Create Destination (Valid)
-POST {{baseUrl}}/destinations
+### 4. Create Destination (POST)
+POST {{baseUrl}}/api/destinations
 Content-Type: application/json
 
 {
-  "name": "Amalfi Coast",
-  "country": "Italy",
-  "region": "Europe",
-  "capital": "Rome",
-  "description": "Cliffside coastal villages, lemon groves, and crystal-clear Tyrrhenian waters.",
-  "bestTimeToVisit": "May to June & September to October",
-  "popularity": 90
+  "id": "copenhagen-denmark",
+  "name": "Copenhagen",
+  "country": "Denmark",
+  "category": "Cities",
+  "description": "Canal-side cycling, minimalist design, sunlit bakeries, and calm Nordic harbor baths.",
+  "bestTimeToVisit": "May – September",
+  "image": "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=1400&q=85"
 }
 
-### 6. Update Destination (Valid)
-PUT {{baseUrl}}/destinations/1
+### 5. Replace Destination Completely (PUT)
+PUT {{baseUrl}}/api/destinations/copenhagen-denmark
 Content-Type: application/json
 
 {
-  "description": "An iconic Indonesian island famous for surf towns, rice terraces, and serene temples.",
-  "popularity": 97
+  "name": "Copenhagen",
+  "country": "Denmark",
+  "category": "Cities",
+  "description": "Updated full description: waterfront architecture, bike bridges, and seasonal Nordic dining.",
+  "bestTimeToVisit": "May – August",
+  "image": "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=1400&q=85"
 }
 
-### 7. Delete Destination (Valid)
-DELETE {{baseUrl}}/destinations/10
-
-### 8. Test Invalid Destination ID (Expected 404)
-GET {{baseUrl}}/destinations/999
-
-### 9. Test Missing Required Fields (Expected 400)
-POST {{baseUrl}}/destinations
+### 6. Partially Update Destination (PATCH)
+PATCH {{baseUrl}}/api/destinations/copenhagen-denmark
 Content-Type: application/json
 
 {
-  "name": "Incomplete Place",
-  "popularity": 150
+  "bestTimeToVisit": "June – September"
 }
 
-### 10. Test Unknown Endpoint (Expected 404)
-GET {{baseUrl}}/unknown-route
+### 7. Delete Destination (DELETE)
+DELETE {{baseUrl}}/api/destinations/copenhagen-denmark
+
+### 8. Invalid Destination ID (Expected: 404)
+GET {{baseUrl}}/api/destinations/non-existent-place
+Accept: application/json
+
+### 9. Invalid Request Body (Expected: 400)
+POST {{baseUrl}}/api/destinations
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "country": "",
+  "category": ""
+}
+
+### 10. Unknown API Endpoint (Expected: 404)
+GET {{baseUrl}}/api/unknown-route
+Accept: application/json
