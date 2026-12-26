@@ -1,0 +1,54 @@
+@baseUrl = http://localhost:5000/api
+
+### 1. Health Check
+GET {{baseUrl}}/health
+
+### 2. Get All Destinations
+GET {{baseUrl}}/destinations
+
+### 3. Filter Destinations by Region & Search
+GET {{baseUrl}}/destinations?region=Asia&search=bali
+
+### 4. Get Destination by ID (Valid)
+GET {{baseUrl}}/destinations/1
+
+### 5. Create Destination (Valid)
+POST {{baseUrl}}/destinations
+Content-Type: application/json
+
+{
+  "name": "Amalfi Coast",
+  "country": "Italy",
+  "region": "Europe",
+  "capital": "Rome",
+  "description": "Cliffside coastal villages, lemon groves, and crystal-clear Tyrrhenian waters.",
+  "bestTimeToVisit": "May to June & September to October",
+  "popularity": 90
+}
+
+### 6. Update Destination (Valid)
+PUT {{baseUrl}}/destinations/1
+Content-Type: application/json
+
+{
+  "description": "An iconic Indonesian island famous for surf towns, rice terraces, and serene temples.",
+  "popularity": 97
+}
+
+### 7. Delete Destination (Valid)
+DELETE {{baseUrl}}/destinations/10
+
+### 8. Test Invalid Destination ID (Expected 404)
+GET {{baseUrl}}/destinations/999
+
+### 9. Test Missing Required Fields (Expected 400)
+POST {{baseUrl}}/destinations
+Content-Type: application/json
+
+{
+  "name": "Incomplete Place",
+  "popularity": 150
+}
+
+### 10. Test Unknown Endpoint (Expected 404)
+GET {{baseUrl}}/unknown-route
