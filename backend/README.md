@@ -1,185 +1,212 @@
-# Roamly REST API (`backend/`)
+# Roamly Backend — REST API (Day 8)
 
-A clean, modular **Node.js and Express** REST API for managing **Roamly** travel destinations using **in-memory data** (no database required). Built specifically to demonstrate REST fundamentals, layered architecture, middleware, input validation, and centralized error handling.
-
----
-
-## Technology Stack
-
-- **Node.js** (v24+, ES Modules via `"type": "module"`)
-- **Express.js** (v5)
-- **CORS** (configured for `http://localhost:3000`)
-- **Nodemon** (auto-restarts during development)
-- **Native JavaScript** validation and error handling
+A clean, modular **Node.js + Express.js** REST API for the **Roamly – Travel Discovery Platform**.  
+Built strictly with **in-memory JavaScript array storage** (no database yet) to focus on REST conventions, middleware, validation, centralized error handling, and separation of concerns.
 
 ---
 
-## Project Structure
+## Project Setup & Installation
+
+```bash
+cd backend
+npm install
+```
+
+Optional: copy `.env.example` to `.env` to customize the port or allowed frontend origin:
+
+```bash
+PORT=5000
+NODE_ENV=development
+CLIENT_ORIGIN=http://localhost:3000
+```
+
+---
+
+## Starting the Server
+
+```bash
+# Development mode (auto-restarts on file changes using nodemon)
+npm run dev
+
+# Production / standard mode
+npm start
+```
+
+By default the server runs on **http://localhost:5000**.  
+Check that it is alive by visiting: **http://localhost:5000/api/health**
+
+---
+
+## Architecture: Routes, Controllers & Services
+
+Each layer has one clear job so the codebase stays easy to read and extend (for example, swapping the in-memory array for a database later):
 
 ```text
 backend/
 ├── src/
 │   ├── data/
-│   │   └── destination.store.js      # Initial 10 destinations + in-memory store helpers
+│   │   └── destinations.js         # Initial in-memory array of 10 destinations
 │   ├── routes/
-│   │   └── destination.routes.js     # HTTP method & URL definitions
+│   │   └── destinationRoutes.js    # Maps HTTP methods & URLs to controllers
 │   ├── controllers/
-│   │   └── destination.controller.js # Handles req/res and status codes
+│   │   └── destinationController.js# Reads req params/body, calls services, sends HTTP responses
 │   ├── services/
-│   │   └── destination.service.js    # Business logic, validation & CRUD operations
+│   │   └── destinationService.js   # Business logic, CRUD operations & input validation
 │   ├── middleware/
-│   │   ├── requestLogger.js          # Logs timestamp, HTTP method & URL
-│   │   ├── notFound.js               # Handles unknown routes (404)
-│   │   └── errorHandler.js           # Centralized JSON error responses
+│   │   ├── loggerMiddleware.js     # Logs method, URL, and timestamp
+│   │   └── errorMiddleware.js      # 404 handler & centralized error handler
 │   ├── utils/
-│   │   └── ApiError.js               # Custom operational error class
-│   ├── app.js                        # Express app & middleware wiring
-│   └── server.js                     # Starts HTTP server on PORT 5000
+│   │   └── AppError.js             # Reusable operational error class
+│   └── server.js                   # Express app setup, middleware order, server start
 ├── requests/
-│   └── destinations.http             # VS Code REST Client test requests
+│   └── destinations.http           # VS Code REST Client test collection
+├── .env.example
 ├── package.json
-├── .gitignore
 └── README.md
 ```
 
----
-
-## Getting Started
-
-```bash
-cd backend
-
-# Install dependencies
-npm install
-
-# Start in development mode (with Nodemon auto-reload)
-npm run dev
-
-# Or start normally
-npm start
-```
-
-The server runs at **`http://localhost:5000`**.
-
----
-
-## Why In-Memory Data?
-
-This project intentionally stores destinations in a JavaScript array (`src/data/destination.store.js`) so you can focus purely on learning **Express routing, CRUD operations, validation, middleware, and HTTP status codes** without database setup overhead.
-
-> **Important:** Because data lives in RAM, any destinations you create, update, or delete stay available while the server is running and **reset back to the initial 10 destinations whenever the server restarts**.
-
----
-
-## Router, Controller & Service Separation
-
-Each layer has one clear job:
-
-1. **Routes (`destination.routes.js`)** — Map HTTP methods and URLs (`GET /`, `POST /`, `PUT /:id`, `DELETE /:id`) to controller functions.
-2. **Controllers (`destination.controller.js`)** — Read `req.params`, `req.query`, and `req.body`, call the service layer, and return consistent JSON with the right HTTP status code.
-3. **Services (`destination.service.js`)** — Contain business logic, input validation, and CRUD operations. Services never touch Express `req` or `res` objects directly.
-4. **Data Store (`destination.store.js`)** — Holds the in-memory array and helper functions (`getStore`, `generateId`, `addToStore`, `updateInStore`, `removeFromStore`).
+- **Routes**: Define *which URL and HTTP method* exists and connect it to a controller.
+- **Controllers**: Handle HTTP details (`req.params`, `req.body`, status codes, JSON responses). They do **not** manipulate data directly.
+- **Services**: Hold the actual business logic (looking up records, validating input, preventing duplicate IDs, updating or deleting records).
+- **Data**: Stores the destination array in memory.
 
 ---
 
 ## Middleware Explained
 
-- **Request Logger (`requestLogger.js`)** — Logs `[ISO timestamp] METHOD /url` for every incoming request.
-- **CORS (`cors`)** — Restricts browser access to the local Next.js frontend (`http://localhost:3000` and `http://127.0.0.1:3000`), while still allowing server/CLI tools without an `Origin` header.
-- **JSON Parser (`express.json()`)** — Parses incoming JSON bodies into `req.body`.
-- **Not Found (`notFound.js`)** — Catches any unmatched route and forwards a `404` `ApiError`.
-- **Error Handler (`errorHandler.js`)** — Catches all errors in one place, handles malformed JSON cleanly (`400`), returns consistent JSON, and never leaks internal stack traces.
+Middleware functions run in order on every incoming request:
+
+1. **CORS (`cors`)** — Allows the local Next.js frontend (`http://localhost:3000`) to talk to this API (`http://localhost:5000`).
+2. **JSON Parser (`express.json()`)** — Parses incoming JSON bodies into `req.body`.
+3. **Logger Middleware (`loggerMiddleware.js`)** — Prints the ISO timestamp, HTTP method, and URL for every request.
+4. **Routes** — Handles `/api/health` and `/api/destinations`.
+5. **Not Found Middleware (`notFoundMiddleware`)** — Passes a `404 AppError` for any unknown route.
+6. **Error Middleware (`errorMiddleware`)** — Registered **last** to catch all errors and return consistent JSON. Stack traces are hidden when `NODE_ENV=production`.
 
 ---
 
 ## API Endpoints
 
-Base URL: `http://localhost:5000/api`
+Base URL: `http://localhost:5000`
 
-| Method | Endpoint | Description | Success Code |
+| Method | Endpoint | Description | Success Status |
 | --- | --- | --- | --- |
-| `GET` | `/api/health` | Check if the API server is running | `200` |
-| `GET` | `/api/destinations` | Fetch all destinations (supports `?region=` and `?search=`) | `200` |
-| `GET` | `/api/destinations/:id` | Fetch a single destination by ID | `200` / `404` |
-| `POST` | `/api/destinations` | Create a new destination | `201` / `400` |
-| `PUT` | `/api/destinations/:id` | Update an existing destination | `200` / `400` / `404` |
-| `DELETE` | `/api/destinations/:id` | Delete a destination by ID | `200` / `404` |
+| `GET` | `/api/health` | Check if the API server is running | `200 OK` |
+| `GET` | `/api/destinations` | Fetch all destinations | `200 OK` |
+| `GET` | `/api/destinations/:id` | Fetch one destination by ID | `200 OK` |
+| `POST` | `/api/destinations` | Create a new destination | `201 Created` |
+| `PUT` | `/api/destinations/:id` | Completely replace an existing destination | `200 OK` |
+| `PATCH` | `/api/destinations/:id` | Update selected fields only | `200 OK` |
+| `DELETE` | `/api/destinations/:id` | Delete a destination | `204 No Content` |
 
-### HTTP Status Codes Used
+---
 
-- `200` — Request succeeded
-- `201` — New destination created
-- `400` — Invalid or missing request data / malformed JSON
-- `404` — Destination or route not found
-- `500` — Unexpected internal server error
+## Request & Response Examples
 
-### Sample JSON Responses
+### GET `/api/destinations`
 
-**Success (`GET /api/destinations/1`):**
+**Response (`200 OK`)**
 ```json
 {
   "success": true,
-  "message": "Destination fetched successfully",
+  "count": 10,
+  "data": [
+    {
+      "id": "kyoto-japan",
+      "name": "Kyoto",
+      "country": "Japan",
+      "category": "Historical Places",
+      "description": "Wooden machiya lanes, quiet moss gardens, bamboo groves, and centuries-old temples along the Kamo River.",
+      "bestTimeToVisit": "March – May & October – November",
+      "image": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=85"
+    }
+  ]
+}
+```
+
+### POST `/api/destinations`
+
+**Request Body**
+```json
+{
+  "id": "copenhagen-denmark",
+  "name": "Copenhagen",
+  "country": "Denmark",
+  "category": "Cities",
+  "description": "Canal-side cycling, minimalist design, sunlit bakeries, and calm Nordic harbor baths.",
+  "bestTimeToVisit": "May – September",
+  "image": "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=1400&q=85"
+}
+```
+
+**Response (`201 Created`)**
+```json
+{
+  "success": true,
+  "message": "Destination created successfully.",
   "data": {
-    "id": "1",
-    "name": "Bali",
-    "country": "Indonesia",
-    "region": "Asia",
-    "capital": "Denpasar",
-    "description": "A tropical island celebrated for terraced rice fields, volcanic beaches, surf towns, and deeply rooted temple culture.",
-    "bestTimeToVisit": "April to October",
-    "popularity": 95
+    "id": "copenhagen-denmark",
+    "name": "Copenhagen",
+    "country": "Denmark",
+    "category": "Cities",
+    "description": "Canal-side cycling, minimalist design, sunlit bakeries, and calm Nordic harbor baths.",
+    "bestTimeToVisit": "May – September",
+    "image": "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=1400&q=85"
   }
 }
 ```
 
-**Validation Error (`POST /api/destinations` with missing fields):**
+### PUT vs PATCH
+
+- **`PUT /api/destinations/:id`** replaces the entire resource. `name`, `country`, and `category` are required, and omitted optional fields are reset to defaults.
+- **`PATCH /api/destinations/:id`** updates only the fields you send in the request body and leaves all other fields untouched.
+
+### DELETE `/api/destinations/:id`
+
+Returns **`204 No Content`** with an empty response body.
+
+### Error Response Example (`400 Bad Request` / `404 Not Found`)
+
 ```json
 {
   "success": false,
-  "message": "Validation failed.",
-  "errors": [
-    "\"country\" is required.",
-    "\"popularity\" must be a number between 0 and 100."
-  ]
+  "error": {
+    "statusCode": 400,
+    "message": "Validation failed.",
+    "details": {
+      "name": "name cannot be empty.",
+      "country": "country cannot be empty.",
+      "category": "category cannot be empty."
+    }
+  }
 }
 ```
 
 ---
 
-## Testing the API
+## HTTP Status Codes Used
 
-### Option 1: VS Code REST Client
-Open [`requests/destinations.http`](./requests/destinations.http) and click **Send Request** above any request block.
+| Code | Meaning | When Roamly Returns It |
+| --- | --- | --- |
+| `200` | OK | Successful GET, PUT, PATCH, or health check |
+| `201` | Created | New destination created via POST |
+| `204` | No Content | Destination deleted via DELETE (no body) |
+| `400` | Bad Request | Missing/empty required fields, invalid JSON, duplicate ID |
+| `404` | Not Found | Destination ID or API route does not exist |
+| `500` | Internal Server Error | Unexpected server error handled by centralized middleware |
 
-### Option 2: `curl` Commands
+---
 
-```bash
-# Health check
-curl http://localhost:5000/api/health
+## Testing with `destinations.http`
 
-# Get all destinations
-curl http://localhost:5000/api/destinations
+Open [`backend/requests/destinations.http`](./requests/destinations.http) in VS Code with the **REST Client** extension installed, start the server (`npm run dev`), and click **Send Request** above any of the 10 pre-written requests.
 
-# Get one destination
-curl http://localhost:5000/api/destinations/1
+---
 
-# Create a destination
-curl -X POST http://localhost:5000/api/destinations \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Amalfi Coast","country":"Italy","region":"Europe","capital":"Rome","description":"Cliffside coastal villages and turquoise waters.","bestTimeToVisit":"May to October","popularity":90}'
+## How In-Memory Data Works (and Why It Resets)
 
-# Update a destination
-curl -X PUT http://localhost:5000/api/destinations/1 \
-  -H "Content-Type: application/json" \
-  -d '{"popularity":97}'
+All destinations live in a regular JavaScript array inside `src/data/destinations.js` in the server's **RAM (memory)**.
 
-# Delete a destination
-curl -X DELETE http://localhost:5000/api/destinations/10
-
-# Test invalid ID (404)
-curl http://localhost:5000/api/destinations/999
-
-# Test unknown endpoint (404)
-curl http://localhost:5000/api/does-not-exist
-```
+- While the server is running, `POST`, `PUT`, `PATCH`, and `DELETE` modify that array in memory, so changes appear immediately in subsequent `GET` requests.
+- **When the server restarts** (or `nodemon` reloads the process), Node.js clears its memory and re-loads the original 10 seed destinations from `src/data/destinations.js`.
+- Because nothing is written to disk or a database, any temporary changes disappear on restart. This is intentional for Day 8 before introducing a persistent database in a later lesson.
