@@ -1,0 +1,70 @@
+@baseUrl = http://localhost:5000
+
+### 1. Health Check
+GET {{baseUrl}}/api/health
+Accept: application/json
+
+### 2. Get All Destinations
+GET {{baseUrl}}/api/destinations
+Accept: application/json
+
+### 3. Get Destination by ID
+GET {{baseUrl}}/api/destinations/kyoto-japan
+Accept: application/json
+
+### 4. Create a New Destination (POST)
+POST {{baseUrl}}/api/destinations
+Content-Type: application/json
+
+{
+  "id": "queenstown-new-zealand",
+  "name": "Queenstown",
+  "country": "New Zealand",
+  "category": "Adventure",
+  "description": "Alpine resort town framed by Lake Wakatipu and the Remarkables mountain range.",
+  "bestTimeToVisit": "December – February & June – August",
+  "image": "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?auto=format&fit=crop&w=1400&q=85"
+}
+
+### 5. Replace an Existing Destination (PUT)
+PUT {{baseUrl}}/api/destinations/queenstown-new-zealand
+Content-Type: application/json
+
+{
+  "id": "queenstown-new-zealand",
+  "name": "Queenstown & Glenorchy",
+  "country": "New Zealand",
+  "category": "Mountains",
+  "description": "Replaced full record showcasing glacial lakes, alpine trails, and scenic drives around Lake Wakatipu.",
+  "bestTimeToVisit": "November – April",
+  "image": "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?auto=format&fit=crop&w=1400&q=85"
+}
+
+### 6. Partially Update a Destination (PATCH)
+PATCH {{baseUrl}}/api/destinations/queenstown-new-zealand
+Content-Type: application/json
+
+{
+  "category": "Nature",
+  "bestTimeToVisit": "March – May"
+}
+
+### 7. Delete a Destination (DELETE)
+DELETE {{baseUrl}}/api/destinations/queenstown-new-zealand
+
+### 8. Invalid Destination ID (Expected: 404 Not Found)
+GET {{baseUrl}}/api/destinations/does-not-exist
+Accept: application/json
+
+### 9. Invalid Request Body (Expected: 400 Bad Request)
+POST {{baseUrl}}/api/destinations
+Content-Type: application/json
+
+{
+  "name": "",
+  "country": "Spain"
+}
+
+### 10. Unknown API Endpoint (Expected: 404 Not Found)
+GET {{baseUrl}}/api/unknown-route
+Accept: application/json
