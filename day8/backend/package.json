@@ -1,0 +1,25 @@
+{
+  "name": "roamly-backend",
+  "version": "1.0.0",
+  "description": "Roamly Travel Discovery Platform - Day 8 Node.js and Express REST API with in-memory data storage",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "rest-api",
+    "roamly"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
