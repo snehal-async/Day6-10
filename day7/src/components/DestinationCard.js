@@ -9,7 +9,7 @@ export default function DestinationCard({ destination, variant = 'default' }) {
 
   return (
     <Link
-      href={`/destinations/${destination.cca3 || destination.id}`}
+      href={`/destinations/${destination.id}`}
       className={`group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-sand/80 hover:border-forest/30 transition-all duration-300 ${
         isLarge ? 'md:flex-row' : ''
       }`}

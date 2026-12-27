@@ -190,3 +190,21 @@ npm run db:examples
 ```
 
 > **Security Reminder**: Never commit `.env` or hardcode your database password in any JS or SQL file. `.env` is already listed in `.gitignore`.
+
+---
+
+## 14. Database Screenshots (pgAdmin 4)
+
+Verified in **pgAdmin 4** on **PostgreSQL 18** (`roamly_db`):
+
+### Categories (`6 rows`)
+![Categories table in pgAdmin 4](./screenshots/01-categories-table.png)
+
+### Destinations (`12 rows`)
+![Destinations table in pgAdmin 4](./screenshots/02-destinations-table.png)
+
+### Attractions (`24 rows`)
+![Attractions table in pgAdmin 4](./screenshots/03-attractions-table.png)
+
+### Reviews (`18 rows`)
+![Reviews table in pgAdmin 4](./screenshots/04-reviews-table.png)

@@ -1,7 +1,6 @@
 export const destinations = [
   {
     id: 'kyoto-japan',
-    cca3: 'JPN',
     name: 'Kyoto',
     country: 'Japan',
     region: 'Kansai Region',
@@ -39,7 +38,6 @@ export const destinations = [
   },
   {
     id: 'dolomites-italy',
-    cca3: 'ITA',
     name: 'The Dolomites',
     country: 'Italy',
     region: 'South Tyrol & Veneto',
@@ -77,7 +75,6 @@ export const destinations = [
   },
   {
     id: 'amalfi-coast-italy',
-    cca3: 'ITA',
     name: 'Amalfi Coast',
     country: 'Italy',
     region: 'Campania',
@@ -115,7 +112,6 @@ export const destinations = [
   },
   {
     id: 'reykjavik-south-coast-iceland',
-    cca3: 'ISL',
     name: 'South Coast & Vik',
     country: 'Iceland',
     region: 'Southern Region',
@@ -153,7 +149,6 @@ export const destinations = [
   },
   {
     id: 'lisbon-portugal',
-    cca3: 'PRT',
     name: 'Lisbon',
     country: 'Portugal',
     region: 'Estremadura',
@@ -191,7 +186,6 @@ export const destinations = [
   },
   {
     id: 'banff-canada',
-    cca3: 'CAN',
     name: 'Banff National Park',
     country: 'Canada',
     region: 'Alberta',
@@ -229,7 +223,6 @@ export const destinations = [
   },
   {
     id: 'marrakech-morocco',
-    cca3: 'MAR',
     name: 'Marrakech',
     country: 'Morocco',
     region: 'Marrakesh-Safi',
@@ -267,7 +260,6 @@ export const destinations = [
   },
   {
     id: 'patagonia-chile',
-    cca3: 'CHL',
     name: 'Torres del Paine',
     country: 'Chile',
     region: 'Magallanes',
@@ -305,7 +297,6 @@ export const destinations = [
   },
   {
     id: 'palawan-philippines',
-    cca3: 'PHL',
     name: 'El Nido, Palawan',
     country: 'Philippines',
     region: 'Mimaropa',
@@ -343,7 +334,6 @@ export const destinations = [
   },
   {
     id: 'swiss-alps-lauterbrunnen',
-    cca3: 'CHE',
     name: 'Lauterbrunnen Valley',
     country: 'Switzerland',
     region: 'Bernese Oberland',
@@ -381,7 +371,6 @@ export const destinations = [
   },
   {
     id: 'copenhagen-denmark',
-    cca3: 'DNK',
     name: 'Copenhagen',
     country: 'Denmark',
     region: 'Capital Region',
@@ -419,7 +408,6 @@ export const destinations = [
   },
   {
     id: 'kerala-backwaters-india',
-    cca3: 'IND',
     name: 'Munnar & Alleppey',
     country: 'India',
     region: 'Kerala',

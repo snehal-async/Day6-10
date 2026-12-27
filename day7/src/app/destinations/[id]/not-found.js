@@ -8,17 +8,15 @@ export default function DestinationNotFound() {
         <Compass className="w-7 h-7" aria-hidden="true" />
       </div>
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta mb-3">
-        Country Not Found
+        Destination Not Found
       </p>
       <h1 className="font-serif text-4xl sm:text-5xl text-charcoal tracking-tight mb-4">
-        We couldn&rsquo;t find that country code.
+        This place isn&rsquo;t on our map yet.
       </h1>
       <p className="text-base text-muted leading-relaxed mb-8">
-        Destination details use 3-letter ISO country codes (like{' '}
-        <span className="font-mono text-charcoal">JPN</span>,{' '}
-        <span className="font-mono text-charcoal">ITA</span>, or{' '}
-        <span className="font-mono text-charcoal">IND</span>). Browse the full
-        world atlas to pick a valid destination.
+        We couldn&rsquo;t find a destination matching that address. It may have
+        been moved or mistyped—browse our curated atlas to discover somewhere
+        new.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-4">
         <Link
@@ -26,7 +24,7 @@ export default function DestinationNotFound() {
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-forest text-cream text-sm font-medium hover:bg-forest-light transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Back to Destinations
+          Browse all destinations
         </Link>
         <Link
           href="/"

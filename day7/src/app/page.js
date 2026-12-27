@@ -57,28 +57,28 @@ export default function HomePage() {
               Popular right now:
             </span>
             <Link
-              href="/destinations/JPN"
+              href="/destinations/kyoto-japan"
               className="hover:text-white underline underline-offset-4 decoration-cream/40"
             >
-              Japan
+              Kyoto
             </Link>
             <Link
-              href="/destinations/ITA"
+              href="/destinations/dolomites-italy"
               className="hover:text-white underline underline-offset-4 decoration-cream/40"
             >
-              Italy
+              The Dolomites
             </Link>
             <Link
-              href="/destinations/ISL"
+              href="/destinations/reykjavik-south-coast-iceland"
               className="hover:text-white underline underline-offset-4 decoration-cream/40"
             >
-              Iceland
+              South Coast Iceland
             </Link>
             <Link
-              href="/destinations/PRT"
+              href="/destinations/lisbon-portugal"
               className="hover:text-white underline underline-offset-4 decoration-cream/40"
             >
-              Portugal
+              Lisbon
             </Link>
           </div>
         </div>
@@ -195,7 +195,7 @@ export default function HomePage() {
           {trendingDestinations.map((dest, index) => (
             <Link
               key={dest.id}
-              href={`/destinations/${dest.cca3 || dest.id}`}
+              href={`/destinations/${dest.id}`}
               className="group block"
             >
               <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream-deep mb-4">

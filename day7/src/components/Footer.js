@@ -12,12 +12,12 @@ const quickLinks = [
 ];
 
 const popularDestinations = [
-  { href: '/destinations/JPN', label: 'Japan (JPN)' },
-  { href: '/destinations/ITA', label: 'Italy (ITA)' },
-  { href: '/destinations/ISL', label: 'Iceland (ISL)' },
-  { href: '/destinations/PRT', label: 'Portugal (PRT)' },
-  { href: '/destinations/CAN', label: 'Canada (CAN)' },
-  { href: '/destinations/IND', label: 'India (IND)' },
+  { href: '/destinations/kyoto-japan', label: 'Kyoto, Japan' },
+  { href: '/destinations/dolomites-italy', label: 'The Dolomites, Italy' },
+  { href: '/destinations/amalfi-coast-italy', label: 'Amalfi Coast, Italy' },
+  { href: '/destinations/reykjavik-south-coast-iceland', label: 'South Coast, Iceland' },
+  { href: '/destinations/lisbon-portugal', label: 'Lisbon, Portugal' },
+  { href: '/destinations/banff-canada', label: 'Banff National Park' },
 ];
 
 const socialLinks = [
