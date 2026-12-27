@@ -1,0 +1,13 @@
+{
+  "name": "roamly-day9-postgres",
+  "version": "1.0.0",
+  "description": "Roamly Travel Discovery Platform - Day 9 PostgreSQL schema, migrations, queries, and parameterized pg examples",
+  "main": "src/db/pool.js",
+  "scripts": {
+    "db:examples": "node src/db/examples.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.3"
+  }
+}
