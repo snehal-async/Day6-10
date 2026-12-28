@@ -1,0 +1,68 @@
+@baseUrl = http://localhost:5000
+
+### 1. Health Check (API + PostgreSQL connectivity)
+GET {{baseUrl}}/api/health
+Accept: application/json
+
+### 2. Get All Destinations
+GET {{baseUrl}}/api/destinations
+Accept: application/json
+
+### 3. Filter Destinations by Country & Category
+GET {{baseUrl}}/api/destinations?country=Italy&category=Mountains
+Accept: application/json
+
+### 4. Get Destination by ID
+GET {{baseUrl}}/api/destinations/1
+Accept: application/json
+
+### 5. Create Destination (POST)
+POST {{baseUrl}}/api/destinations
+Content-Type: application/json
+
+{
+  "name": "Hallstatt",
+  "country": "Austria",
+  "description": "Lakeside alpine village framed by the Dachstein mountains.",
+  "category_id": 2,
+  "best_time_to_visit": "May - September",
+  "population": 780
+}
+
+### 6. Replace Destination (PUT)
+PUT {{baseUrl}}/api/destinations/1
+Content-Type: application/json
+
+{
+  "name": "Kyoto",
+  "country": "Japan",
+  "description": "Japan's cultural heart with wooden machiya lanes and moss gardens.",
+  "category_id": 3,
+  "best_time_to_visit": "March - May & October - November",
+  "population": 1465000
+}
+
+### 7. Partially Update Destination (PATCH)
+PATCH {{baseUrl}}/api/destinations/1
+Content-Type: application/json
+
+{
+  "best_time_to_visit": "April - May & November"
+}
+
+### 8. Delete Destination (DELETE)
+DELETE {{baseUrl}}/api/destinations/13
+
+### 9. Invalid Input (Expected: 400 Bad Request)
+POST {{baseUrl}}/api/destinations
+Content-Type: application/json
+
+{
+  "name": "",
+  "country": "Austria",
+  "category_id": 2
+}
+
+### 10. Non-existent Destination (Expected: 404 Not Found)
+GET {{baseUrl}}/api/destinations/999999
+Accept: application/json
