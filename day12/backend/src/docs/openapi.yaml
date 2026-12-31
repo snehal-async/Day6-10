@@ -1,0 +1,640 @@
+openapi: 3.0.3
+info:
+  title: Roamly Travel Discovery API (Day 12)
+  version: 1.0.0
+  description: >
+    RESTful backend API for Roamly – Travel Discovery Platform.
+    Provides PostgreSQL-backed destination CRUD with pagination, filtering,
+    input validation, JWT authentication, role-based authorization, and
+    standardized JSON responses.
+
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+
+tags:
+  - name: Health
+    description: Service and database health verification
+  - name: Auth
+    description: User registration, login, and profile retrieval
+  - name: Destinations
+    description: Travel destination listing, filtering, pagination, and CRUD
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Paste your JWT token obtained from POST /api/auth/login or /api/auth/register
+
+  parameters:
+    DestinationIdParam:
+      name: id
+      in: path
+      required: true
+      description: Positive integer ID of the destination
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+    PageQueryParam:
+      name: page
+      in: query
+      required: false
+      description: Page number (1-indexed)
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+        example: 1
+    LimitQueryParam:
+      name: limit
+      in: query
+      required: false
+      description: Records per page (maximum 100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+        example: 10
+    CountryQueryParam:
+      name: country
+      in: query
+      required: false
+      description: Case-insensitive country filter
+      schema:
+        type: string
+        example: Italy
+    CategoryQueryParam:
+      name: category
+      in: query
+      required: false
+      description: Case-insensitive category name filter
+      schema:
+        type: string
+        example: Mountains
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Maya Lin
+        email:
+          type: string
+          format: email
+          example: maya@roamly.travel
+        role:
+          type: string
+          enum: [user, admin]
+          example: user
+        created_at:
+          type: string
+          format: date-time
+
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+          example: Maya Lin
+        email:
+          type: string
+          format: email
+          maxLength: 160
+          example: maya@roamly.travel
+        password:
+          type: string
+          minLength: 6
+          maxLength: 100
+          example: StrongPass123
+        role:
+          type: string
+          enum: [user, admin]
+          default: user
+          example: user
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: maya@roamly.travel
+        password:
+          type: string
+          example: StrongPass123
+
+    Destination:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Kyoto
+        country:
+          type: string
+          example: Japan
+        description:
+          type: string
+          nullable: true
+          example: Wooden machiya lanes and moss-covered temple gardens.
+        category_id:
+          type: integer
+          example: 3
+        category_name:
+          type: string
+          example: Historical Places
+        best_time_to_visit:
+          type: string
+          nullable: true
+          example: March - May & October - November
+        population:
+          type: integer
+          nullable: true
+          example: 1465000
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    DestinationCreateOrReplace:
+      type: object
+      required: [name, country, category_id]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: Hallstatt
+        country:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Austria
+        description:
+          type: string
+          nullable: true
+          example: Lakeside alpine village framed by the Dachstein mountains.
+        category_id:
+          type: integer
+          minimum: 1
+          example: 2
+        best_time_to_visit:
+          type: string
+          maxLength: 120
+          nullable: true
+          example: May - September
+        population:
+          type: integer
+          minimum: 0
+          nullable: true
+          example: 780
+
+    DestinationPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        country:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        category_id:
+          type: integer
+          minimum: 1
+        best_time_to_visit:
+          type: string
+          maxLength: 120
+          nullable: true
+        population:
+          type: integer
+          minimum: 0
+          nullable: true
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 10
+        totalRecords:
+          type: integer
+          example: 12
+        totalPages:
+          type: integer
+          example: 2
+        hasNextPage:
+          type: boolean
+          example: true
+        hasPreviousPage:
+          type: boolean
+          example: false
+
+    ErrorDetail:
+      type: object
+      properties:
+        field:
+          type: string
+          example: name
+        message:
+          type: string
+          example: name is required and must be 1–150 characters.
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Validation failed
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+
+  responses:
+    BadRequest:
+      description: Validation failed or malformed input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Missing, invalid, or expired JWT token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Insufficient role permissions (admin required)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Requested resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Duplicate unique record conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Check API and PostgreSQL health
+      responses:
+        '200':
+          description: API and database are healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: API and PostgreSQL are healthy.
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: ok
+                      service:
+                        type: string
+                        example: Roamly Day 12 Backend API
+                      database:
+                        type: object
+                        properties:
+                          connected:
+                            type: boolean
+                            example: true
+                          timestamp:
+                            type: string
+                            format: date-time
+        '503':
+          description: Database connection unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: User registered successfully.
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+                      token:
+                        type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Login successful.
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+                      token:
+                        type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current authenticated user profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile fetched successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: User profile fetched successfully.
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/destinations:
+    get:
+      tags: [Destinations]
+      summary: List destinations with pagination and filtering
+      parameters:
+        - $ref: '#/components/parameters/PageQueryParam'
+        - $ref: '#/components/parameters/LimitQueryParam'
+        - $ref: '#/components/parameters/CountryQueryParam'
+        - $ref: '#/components/parameters/CategoryQueryParam'
+      responses:
+        '200':
+          description: Destinations fetched successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Destinations fetched successfully.
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Destination'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+    post:
+      tags: [Destinations]
+      summary: Create a new destination (authenticated)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationCreateOrReplace'
+      responses:
+        '201':
+          description: Destination created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Destination created successfully.
+                  data:
+                    $ref: '#/components/schemas/Destination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/destinations/{id}:
+    get:
+      tags: [Destinations]
+      summary: Get one destination by ID
+      parameters:
+        - $ref: '#/components/parameters/DestinationIdParam'
+      responses:
+        '200':
+          description: Destination fetched successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Destination fetched successfully.
+                  data:
+                    $ref: '#/components/schemas/Destination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags: [Destinations]
+      summary: Replace an existing destination (authenticated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DestinationIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationCreateOrReplace'
+      responses:
+        '200':
+          description: Destination replaced successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Destination replaced successfully.
+                  data:
+                    $ref: '#/components/schemas/Destination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    patch:
+      tags: [Destinations]
+      summary: Partially update a destination (authenticated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DestinationIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationPatch'
+      responses:
+        '200':
+          description: Destination updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Destination updated successfully.
+                  data:
+                    $ref: '#/components/schemas/Destination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    delete:
+      tags: [Destinations]
+      summary: Delete a destination (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DestinationIdParam'
+      responses:
+        '204':
+          description: Destination deleted successfully (no content)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
