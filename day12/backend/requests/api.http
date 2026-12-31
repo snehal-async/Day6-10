@@ -1,0 +1,94 @@
+@baseUrl = http://localhost:5000
+@token = paste_your_jwt_token_here
+
+### 1. Health Check (API + PostgreSQL)
+GET {{baseUrl}}/api/health
+Accept: application/json
+
+### 2. Register User
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Maya Lin",
+  "email": "maya@roamly.travel",
+  "password": "Password123",
+  "role": "user"
+}
+
+### 3. Login User
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "maya@roamly.travel",
+  "password": "Password123"
+}
+
+### 4. Protected Profile Route (/api/auth/me)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 5. List Destinations (Default Pagination: page=1, limit=10)
+GET {{baseUrl}}/api/destinations
+Accept: application/json
+
+### 6. List Destinations (Custom Pagination & Filtering)
+GET {{baseUrl}}/api/destinations?page=1&limit=5&country=Italy
+Accept: application/json
+
+### 7. Get Destination by ID
+GET {{baseUrl}}/api/destinations/1
+Accept: application/json
+
+### 8. Create Destination (Protected - Bearer JWT)
+POST {{baseUrl}}/api/destinations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Hallstatt",
+  "country": "Austria",
+  "description": "Lakeside alpine village framed by the Dachstein mountains.",
+  "category_id": 2,
+  "best_time_to_visit": "May - September",
+  "population": 780
+}
+
+### 9. Replace Destination (PUT - Protected)
+PUT {{baseUrl}}/api/destinations/13
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Hallstatt Village",
+  "country": "Austria",
+  "description": "Updated lakeside alpine village.",
+  "category_id": 2,
+  "best_time_to_visit": "June - September",
+  "population": 800
+}
+
+### 10. Partially Update Destination (PATCH - Protected)
+PATCH {{baseUrl}}/api/destinations/13
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "best_time_to_visit": "May - October"
+}
+
+### 11. Delete Destination (Admin Only - Bearer JWT with role=admin)
+DELETE {{baseUrl}}/api/destinations/13
+Authorization: Bearer {{token}}
+
+### 12. Invalid Input Example (Expected: 400 Bad Request)
+POST {{baseUrl}}/api/destinations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "country": "Austria",
+  "category_id": -1
+}
