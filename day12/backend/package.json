@@ -1,0 +1,37 @@
+{
+  "name": "roamly-day12-backend",
+  "version": "1.0.0",
+  "description": "Roamly Travel Discovery Platform - Day 12 API Documentation, Validation, Pagination, Auth, and Testing",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest --runInBand --forceExit"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "postgresql",
+    "openapi",
+    "swagger",
+    "jest",
+    "supertest",
+    "roamly"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0"
+  }
+}
